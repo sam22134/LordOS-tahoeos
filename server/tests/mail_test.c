@@ -266,6 +266,18 @@ static void test_mime(void) {
     free(pdf);
     CHECKS(m->parts[5].method, "REQUEST");
 
+    /* A boundary-looking prefix inside a body is not a delimiter. */
+    static const char near_boundary[] =
+        "Content-Type: multipart/mixed; boundary=abc\\r\\n\\r\\n"
+        "--abc\\r\\nContent-Type: text/plain\\r\\n\\r\\n"
+        "keep this\\r\\n--abc-not-a-delimiter\\r\\nstill body\\r\\n"
+        "--abc--\\r\\n";
+    mime_parse(near_boundary, sizeof near_boundary - 1, m);
+    CHECK(m->nparts == 2);
+    char *near_body = m->nparts > 1 ? mime_decode_body(&m->parts[1], NULL) : NULL;
+    CHECK(near_body && strstr(near_body, "--abc-not-a-delimiter"));
+    free(near_body);
+
     /* charsets */
     size_t ol;
     char *u = charset_to_utf8("koi8-r", "\xf0\xd2\xc9\xd7\xc5\xd4", 6, &ol);
