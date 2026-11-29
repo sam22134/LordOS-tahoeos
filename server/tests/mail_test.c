@@ -275,6 +275,7 @@ static void test_mime(void) {
         "Content-Type: multipart/mixed; boundary=abc\r\n\r\n"
         "--abc\r\nContent-Type: text/plain\r\n\r\n"
         "keep this\r\n--abc-not-a-delimiter\r\nstill body\r\n"
+        "--abc--not-a-close\r\nstill body too\r\n"
         "--abc--\r\n";
     mime_parse(near_boundary, sizeof near_boundary - 1, m);
     CHECK(m->nparts == 2);
