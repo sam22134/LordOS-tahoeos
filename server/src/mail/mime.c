@@ -496,10 +496,12 @@ int mime_param(const char *value, const char *name, char *out, size_t cap) {
         p++;
         while (*p == ' ' || *p == '\t') p++;
         Buf v = { 0 };
+        int value_valid = 1;
         if (*p == '"') {
             p++;
             while (*p && *p != '"') { if (*p == '\\' && p[1]) p++; bputc(&v, *p); p++; }
             if (*p == '"') p++;
+            else value_valid = 0;
             while (*p && *p != ';') p++;
         } else {
             const char *va = p;
@@ -510,6 +512,7 @@ int mime_param(const char *value, const char *name, char *out, size_t cap) {
         }
         char *val = bdone(&v, NULL);
         if (!val) continue;
+        if (!value_valid) { free(val); continue; }
         size_t kl = (size_t)(ke - ka);
         if (kl == nl && !strncasecmp(ka, name, nl)) {
             snprintf(plain, sizeof plain, "%s", val);
