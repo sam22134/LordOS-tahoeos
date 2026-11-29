@@ -17,7 +17,7 @@ import { useEffect, useRef, useState, Fragment } from 'react';
 import { makeTheme } from './tokens.js';
 import { minimizeStarts } from '../default/minimize.js';
 import { MenuBars } from '../default/components/MenuBar.jsx';
-import { Dock, LaunchpadIcon, dockThickness } from '../default/components/Dock.jsx';
+import { Dock, LaunchpadIcon, dockThickness } from './components/Dock.jsx';
 import { Window } from './components/Window.jsx';
 import { Launchpad } from './components/Launchpad.jsx';
 import { ControlCenter } from '../default/components/ControlCenter.jsx';
