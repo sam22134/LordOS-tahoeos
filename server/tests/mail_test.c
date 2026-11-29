@@ -184,7 +184,7 @@ static void test_mime(void) {
     CHECK(mime_addrs("a@example.com", (MimeAddr[1]){{0}}, 0) == 0);
     CHECK(mime_decode_body(NULL, NULL) == NULL);
     CHECK(mime_part_text(NULL, NULL) == NULL);
-    char guard[8] = "keep";
+    char guard[32] = "keep";
     CHECK(mime_param("text/plain; charset=utf-8", NULL, guard, sizeof guard) == 0);
     CHECKS(guard, "keep");
     CHECK(mime_param("text/plain;; charset=utf-8", "charset", guard, sizeof guard));
