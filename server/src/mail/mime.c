@@ -646,7 +646,7 @@ static size_t find_boundary(const char *b, size_t len, size_t from, const char *
             /* A delimiter must end at the boundary token, have the closing
              * "--" marker, or carry only RFC transport-padding before EOL.
              * A mere prefix such as "--abc-not-a-boundary" is body text. */
-            if (end + 1 < len && b[end] == '-' && b[end + 1] == '-') end += 2;
+            if (len - end >= 2 && b[end] == '-' && b[end + 1] == '-') end += 2;
             while (end < len && (b[end] == ' ' || b[end] == '\t')) end++;
             if (end == len || b[end] == '\n' ||
                 (b[end] == '\r' && end + 1 < len && b[end + 1] == '\n')) return i;
@@ -673,7 +673,7 @@ static void parse_part(MimeMsg *m, const char *data, size_t len, int parent, int
         size_t pos = find_boundary(b, blen, 0, p->boundary, bl);
         while (pos != (size_t)-1) {
             size_t after = pos + 2 + bl;
-            if (after + 1 < blen + 1 && after + 2 <= blen && b[after] == '-' && b[after + 1] == '-') break;   /* closing */
+            if (blen - after >= 2 && b[after] == '-' && b[after + 1] == '-') break;   /* closing */
             const char *nl = memchr(b + after, '\n', blen - after);
             if (!nl) break;
             size_t start = (size_t)(nl - b) + 1;
