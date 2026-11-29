@@ -538,40 +538,52 @@ int mime_param(const char *value, const char *name, char *out, size_t cap) {
         } else free(val);
     }
     if (nseg) {
-        Buf raw = { 0 };
-        char cs[64] = "us-ascii";
-        for (int want = 0; want < 32; want++) {
+        /* RFC 2231 continuations are a single ordered sequence beginning at
+         * zero. Do not silently accept a truncated prefix when a segment is
+         * missing; prefer the ordinary parameter if one was also supplied. */
+        int contiguous = 1;
+        for (int want = 0; want < nseg; want++) {
             int k;
             for (k = 0; k < nseg && seg[k].idx != want; k++) {}
-            if (k == nseg) break;
-            const char *v = seg[k].val;
-            if (seg[k].ext) {
-                if (want == 0) {
-                    const char *q1 = strchr(v, '\'');
-                    const char *q2 = q1 ? strchr(q1 + 1, '\'') : NULL;
-                    if (q1 && q2) {
-                        size_t cl = (size_t)(q1 - v);
-                        if (cl && cl < sizeof cs) { memcpy(cs, v, cl); cs[cl] = 0; }
-                        v = q2 + 1;
-                    }
-                }
-                pct_decode(&raw, v, strlen(v));
-            } else bputs(&raw, v);
+            if (k == nseg) { contiguous = 0; break; }
         }
-        for (int k = 0; k < nseg; k++) free(seg[k].val);
-        size_t rl;
-        char *r = bdone(&raw, &rl);
-        if (r) {
-            size_t ul;
-            char *u = charset_to_utf8(cs, r, rl, &ul);
-            free(r);
-            if (u) {
-                char tmp[1024];
-                snprintf(tmp, sizeof tmp, "%s", u);
-                free(u);
-                mime_decode_words(tmp, out, cap);
-                return 1;
+        if (contiguous) {
+            Buf raw = { 0 };
+            char cs[64] = "us-ascii";
+            for (int want = 0; want < nseg; want++) {
+                int k;
+                for (k = 0; k < nseg && seg[k].idx != want; k++) {}
+                const char *v = seg[k].val;
+                if (seg[k].ext) {
+                    if (want == 0) {
+                        const char *q1 = strchr(v, '\'');
+                        const char *q2 = q1 ? strchr(q1 + 1, '\'') : NULL;
+                        if (q1 && q2) {
+                            size_t cl = (size_t)(q1 - v);
+                            if (cl && cl < sizeof cs) { memcpy(cs, v, cl); cs[cl] = 0; }
+                            v = q2 + 1;
+                        }
+                    }
+                    pct_decode(&raw, v, strlen(v));
+                } else bputs(&raw, v);
             }
+            for (int k = 0; k < nseg; k++) free(seg[k].val);
+            size_t rl;
+            char *r = bdone(&raw, &rl);
+            if (r) {
+                size_t ul;
+                char *u = charset_to_utf8(cs, r, rl, &ul);
+                free(r);
+                if (u) {
+                    char tmp[1024];
+                    snprintf(tmp, sizeof tmp, "%s", u);
+                    free(u);
+                    mime_decode_words(tmp, out, cap);
+                    return 1;
+                }
+            }
+        } else {
+            for (int k = 0; k < nseg; k++) free(seg[k].val);
         }
     }
     if (found_plain) { mime_decode_words(plain, out, cap); return 1; }
