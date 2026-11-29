@@ -195,6 +195,8 @@ static void test_mime(void) {
     CHECKS(guard, "plain.txt");
     CHECK(mime_param("text/plain; filename=plain.txt; filename*0*=UTF-8''bad; filename*2*=.txt", "filename", guard, sizeof guard));
     CHECKS(guard, "plain.txt");
+    CHECK(mime_param("text/plain; filename=\"unfinished", "filename", guard, sizeof guard) == 0);
+    CHECKS(guard, "");
     const char *h, *b;
     size_t hl, bl;
     mime_split(MSG1, strlen(MSG1), &h, &hl, &b, &bl);
