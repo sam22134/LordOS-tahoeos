@@ -268,10 +268,10 @@ static void test_mime(void) {
 
     /* A boundary-looking prefix inside a body is not a delimiter. */
     static const char near_boundary[] =
-        "Content-Type: multipart/mixed; boundary=abc\\r\\n\\r\\n"
-        "--abc\\r\\nContent-Type: text/plain\\r\\n\\r\\n"
-        "keep this\\r\\n--abc-not-a-delimiter\\r\\nstill body\\r\\n"
-        "--abc--\\r\\n";
+        "Content-Type: multipart/mixed; boundary=abc\r\n\r\n"
+        "--abc\r\nContent-Type: text/plain\r\n\r\n"
+        "keep this\r\n--abc-not-a-delimiter\r\nstill body\r\n"
+        "--abc--\r\n";
     mime_parse(near_boundary, sizeof near_boundary - 1, m);
     CHECK(m->nparts == 2);
     char *near_body = m->nparts > 1 ? mime_decode_body(&m->parts[1], NULL) : NULL;
