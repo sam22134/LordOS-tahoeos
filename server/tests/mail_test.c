@@ -280,7 +280,7 @@ static void test_mime(void) {
     mime_parse(near_boundary, sizeof near_boundary - 1, m);
     CHECK(m->nparts == 2);
     char *near_body = m->nparts > 1 ? mime_decode_body(&m->parts[1], NULL) : NULL;
-    CHECK(near_body && strstr(near_body, "--abc-not-a-delimiter"));
+    CHECK(near_body && strstr(near_body, "--abc-not-a-delimiter") && strstr(near_body, "--abc--not-a-close"));
     free(near_body);
 
     /* charsets */
