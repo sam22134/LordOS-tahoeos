@@ -5,7 +5,7 @@
 import { View, Text, TextInput, ScrollView, screen, t as tr, appName, refreshApps, APP_CATEGORIES, appCategory, dock, dockIdOf, useStore, settings,
   beginDockDrag, dockDragJustEnded } from '@lordos/sdk';
 import { useEffect, useRef, useState } from 'react';
-import { Menu } from './Menu.jsx';
+import { Menu } from '../../default/components/Menu.jsx';
 
 const ICON = 68;
 
