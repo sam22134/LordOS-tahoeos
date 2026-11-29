@@ -191,6 +191,10 @@ static void test_mime(void) {
     CHECKS(guard, "utf-8");
     CHECK(mime_param("text/plain; broken; charset=us-ascii", "charset", guard, sizeof guard));
     CHECKS(guard, "us-ascii");
+    CHECK(mime_param("text/plain; filename=plain.txt; filename*1*=UTF-8''ignored", "filename", guard, sizeof guard));
+    CHECKS(guard, "plain.txt");
+    CHECK(mime_param("text/plain; filename=plain.txt; filename*0*=UTF-8''bad; filename*2*=.txt", "filename", guard, sizeof guard));
+    CHECKS(guard, "plain.txt");
     const char *h, *b;
     size_t hl, bl;
     mime_split(MSG1, strlen(MSG1), &h, &hl, &b, &bl);
