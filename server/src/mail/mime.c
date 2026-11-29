@@ -486,7 +486,13 @@ int mime_param(const char *value, const char *name, char *out, size_t cap) {
         while (*p && *p != '=' && *p != ';') p++;
         const char *ke = p;
         while (ke > ka && (ke[-1] == ' ' || ke[-1] == '\t')) ke--;
-        if (*p != '=') continue;
+        if (*p != '=') {
+            /* A bare/empty parameter must still consume input. In particular,
+             * when p already points at ';', continuing would loop forever. */
+            if (*p == ';') p++;
+            else while (*p && *p != ';') p++;
+            continue;
+        }
         p++;
         while (*p == ' ' || *p == '\t') p++;
         Buf v = { 0 };
