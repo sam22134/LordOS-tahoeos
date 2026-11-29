@@ -20,8 +20,7 @@ export function Launchpad({ t, apps, onOpen, onClose, area = { x: 0, y: 0, w: sc
   const match = (a) => [appName(a), a.name, a.id, a.genericName, a.keywords, a.comment].some((v) => v && String(v).toLowerCase().includes(q));
   const present = APP_CATEGORIES.filter((c) => apps.some((a) => appCategory(a) === c));
   const list = apps.filter((a) => (!q || match(a)) && (q || !cat || appCategory(a) === cat));
-  const rows = [];
-  for (let i = 0; i < list.length; i += COLS) rows.push(list.slice(i, i + COLS));
+  const cols = Math.max(3, Math.min(7, Math.floor((area.w - 32) / 116)));\n  const cell = Math.min(130, Math.floor((area.w - 32) / cols));\n  const rows = [];\n  for (let i = 0; i < list.length; i += cols) rows.push(list.slice(i, i + cols));
   const open = (id) => { onClose(); onOpen(id); };
   useStore(settings, (s) => s.dockPinned);                   // «Keep in Dock» changes immediately
   const [ctx, setCtx] = useState(null);                       // { app, x, y }
