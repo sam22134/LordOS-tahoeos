@@ -187,6 +187,10 @@ static void test_mime(void) {
     char guard[8] = "keep";
     CHECK(mime_param("text/plain; charset=utf-8", NULL, guard, sizeof guard) == 0);
     CHECKS(guard, "keep");
+    CHECK(mime_param("text/plain;; charset=utf-8", "charset", guard, sizeof guard));
+    CHECKS(guard, "utf-8");
+    CHECK(mime_param("text/plain; broken; charset=us-ascii", "charset", guard, sizeof guard));
+    CHECKS(guard, "us-ascii");
     const char *h, *b;
     size_t hl, bl;
     mime_split(MSG1, strlen(MSG1), &h, &hl, &b, &bl);
