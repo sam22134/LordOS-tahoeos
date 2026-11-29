@@ -627,11 +627,21 @@ static void parse_ctype(const char *hdr, size_t hlen, MimePart *p, const MimePar
 
 /* Finds the next "--boundary" line starting at from. Returns the start of the line or (size_t)-1. */
 static size_t find_boundary(const char *b, size_t len, size_t from, const char *bnd, size_t bl) {
-    for (size_t i = from; i + 2 + bl <= len; i++) {
-        if ((i == 0 || b[i - 1] == '\n') && b[i] == '-' && b[i + 1] == '-' && !memcmp(b + i + 2, bnd, bl)) return i;
+    for (size_t i = from; i <= len && len - i >= 2;) {
+        if ((i == 0 || b[i - 1] == '\n') && b[i] == '-' && b[i + 1] == '-' &&
+            bl <= len - i - 2 && !memcmp(b + i + 2, bnd, bl)) {
+            size_t end = i + 2 + bl;
+            /* A delimiter must end at the boundary token, have the closing
+             * "--" marker, or carry only RFC transport-padding before EOL.
+             * A mere prefix such as "--abc-not-a-boundary" is body text. */
+            if (end + 1 < len && b[end] == '-' && b[end + 1] == '-') end += 2;
+            while (end < len && (b[end] == ' ' || b[end] == '\t')) end++;
+            if (end == len || b[end] == '\n' ||
+                (b[end] == '\r' && end + 1 < len && b[end + 1] == '\n')) return i;
+        }
         const char *nx = memchr(b + i, '\n', len - i);
         if (!nx) break;
-        i = (size_t)(nx - b);
+        i = (size_t)(nx - b) + 1;
     }
     return (size_t)-1;
 }
