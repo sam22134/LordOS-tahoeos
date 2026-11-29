@@ -85,6 +85,7 @@ static char *read_fd(int fd, size_t *n, size_t max) {
         if (r <= 0) { if (r < 0 && errno == EINTR) continue; break; }
         got += (size_t)r;
     }
+    if (got != (size_t)st.st_size) { free(buf); return NULL; }
     *n = got;
     return buf;
 }
@@ -185,15 +186,17 @@ static int smtp_reply(Conn *c, char *text, size_t tcap, char *caps, size_t ccap)
         size_t l;
         char *line = conn_line(c, &l, 4096);
         if (!line) return -1;
-        if (l < 4) { free(line); return -1; }
-        code = atoi(line);
+        if (l < 4 || !isdigit((unsigned char)line[0]) || !isdigit((unsigned char)line[1]) || !isdigit((unsigned char)line[2]) || (line[3] != '-' && line[3] != ' ')) { free(line); return -1; }
+        int this_code = (line[0]-'0')*100 + (line[1]-'0')*10 + (line[2]-'0');
+        if (code >= 0 && this_code != code) { free(line); return -1; }
+        code = this_code;
         if (caps && ccap && strlen(caps) + l + 1 < ccap) strcat(caps, line + 4);
         int more = line[3] == '-';
-        if (!more && text) { snprintf(text, tcap, "%s", line + 4); for (char *p = text; *p; p++) if (*p == '\r' || *p == '\n') *p = 0; }
+        if (!more && text && tcap) { snprintf(text, tcap, "%s", line + 4); for (char *p = text; *p; p++) if (*p == '\r' || *p == '\n') *p = 0; }
         free(line);
-        if (!more) break;
+        if (!more) return code;
     }
-    return code;
+    return -1; /* truncated or maliciously long multiline response */
 }
 
 static int smtp_cmd(Conn *c, char *text, size_t tcap, const char *fmt, const char *arg) {
